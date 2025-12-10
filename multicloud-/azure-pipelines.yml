@@ -1,0 +1,43 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  TF_VERSION: '1.7.0'
+  TF_WORKING_DIR: 'infra'
+
+steps:
+  - script: |
+      curl -o terraform.zip https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip
+      unzip terraform.zip
+      sudo mv terraform /usr/local/bin/
+      terraform version
+    displayName: 'Instalar Terraform'
+
+  - task: Bash@3
+    displayName: 'Terraform Init'
+    inputs:
+      targetType: 'inline'
+      workingDirectory: '$(TF_WORKING_DIR)'
+      script: |
+        terraform init
+
+  - task: Bash@3
+    displayName: 'Terraform Validate'
+    inputs:
+      targetType: 'inline'
+      workingDirectory: '$(TF_WORKING_DIR)'
+      script: |
+        terraform validate
+
+  - task: Bash@3
+    displayName: 'Terraform Plan'
+    inputs:
+      targetType: 'inline'
+      workingDirectory: '$(TF_WORKING_DIR)'
+      script: |
+        terraform plan -out=tfplan
